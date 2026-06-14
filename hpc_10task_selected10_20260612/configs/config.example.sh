@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # Repository root containing data/, src/, eval/, scripts/.
-export REPO_ROOT="/path/to/rlbench_wan_vpp_action_policy_20260603"
+export REPO_ROOT="/path/to/rlbench-wan-goal-action-policy"
 
 # Conda setup for the action-policy/RLBench side.
 export CONDA_INIT="/path/to/conda.sh"

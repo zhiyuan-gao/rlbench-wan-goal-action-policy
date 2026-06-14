@@ -2,6 +2,8 @@
 
 这个 repo 放的是 selected10 的 Wan hidden-token 动作模型代码，包括数据构造、Wan hidden-token cache 导出、action diffusion policy 训练和 RLBench online eval 脚本。
 
+这份主目录 README 是权威说明，包含数据格式、路径配置、训练参数和完整运行流程。`hpc_10task_selected10_20260612/README.md` 只保留从 HPC 入口目录启动实验的速查说明；如果两边需要同步，以本文件为准。
+
 HPC 上假定已经有：
 
 - selected10 数据集
@@ -93,7 +95,7 @@ hpc_10task_selected10_20260612/configs/config.example.sh
 ### 必须按 HPC 修改的路径
 
 ```bash
-REPO_ROOT=/path/to/rlbench_wan_vpp_action_policy_20260603
+REPO_ROOT=/path/to/rlbench-wan-goal-action-policy
 CONDA_INIT=/path/to/conda.sh
 VLA_CONDA_ENV=vla-dinov2
 ```
@@ -295,7 +297,7 @@ RLBench / PyRep / CoppeliaSim 通常需要按服务器环境单独安装，并�
 - Wan FLF base model 需要的依赖
 - 本项目里的 Wan LoRA 加载依赖
 
-这台服务器上对应的是类似：
+`WAN_PYTHON` 示例：
 
 ```text
 /path/to/miniforge3/envs/flux-kontext/bin/python
@@ -308,7 +310,7 @@ RLBench / PyRep / CoppeliaSim 通常需要按服务器环境单独安装，并�
 进入 10-task 包：
 
 ```bash
-cd /path/to/rlbench_wan_vpp_action_policy_20260603/hpc_10task_selected10_20260612
+cd /path/to/rlbench-wan-goal-action-policy/hpc_10task_selected10_20260612
 ```
 
 复制配置：
@@ -320,17 +322,19 @@ cp configs/config.example.sh configs/config.sh
 编辑 `configs/config.sh`。至少要改这些：
 
 ```bash
-REPO_ROOT=/path/to/rlbench_wan_vpp_action_policy_20260603
+REPO_ROOT=/path/to/rlbench-wan-goal-action-policy
 CONDA_INIT=/path/to/conda.sh
 VLA_CONDA_ENV=vla-dinov2
 
-RAW_ROOT=/path/to/selected10_or_selected1500_dataset
-MANIFEST=/path/to/selected10_event_fullinfo_train100_val25_test25.jsonl
+RAW_ROOT=/path/to/selected1500_dataset
+MANIFEST=${RAW_ROOT}/manifests/selected10_event_fullinfo_train100_val25_test25_from_train450_stratified_20260606.jsonl
 RUN_ROOT=/path/to/output/selected10_wan_block13_10task
 
 WAN_PYTHON=/path/to/wan_env/bin/python
 WAN_BASE_MODEL=/path/to/Wan2.1-FLF2V-14B-720P-diffusers
 WAN_LORA_DIR=/path/to/Rlbench_contact_LoRA
+
+COPPELIASIM_ROOT=/path/to/CoppeliaSim
 
 GPU=0,1,2,3,4,5,6,7
 NUM_GPUS=8
@@ -352,7 +356,7 @@ train100/
 train100_val25_test25/
 ```
 
-里面包括 action cache、text cache、proprio cache。数据来自 HPC 上的 `RAW_ROOT` 和 `MANIFEST`。
+里面包括 action cache、text cache、proprio cache。数据来自 HPC 上的 `RAW_ROOT`、`MANIFEST`，以及可选的 `RGB_ROOT_200/400`、`LOWDIM_ROOT_200/400` 显式 raw roots。
 
 ### 2. 导出 Wan hidden-token cache
 
@@ -445,15 +449,18 @@ RUN_ROOT/
   train100/
   train100_val25_test25/
   runs/
-  eval/
+    <method_name>_b<BATCH_SIZE>x<NUM_GPUS>_steps<MAX_STEPS>/
+      policy_video/
+      eval_<tag>_<method>_ckpt<checkpoint>_val25per_task/
+      eval_<tag>_<method>_ckpt<checkpoint>_test25per_task/
 ```
 
 其中：
 
 - `train100/`：训练 cache 和 Wan hidden cache
 - `train100_val25_test25/`：eval 查 episode/text/action metadata 用的 cache
-- `runs/`：action policy checkpoints
-- `eval/`：online rollout 结果
+- `runs/<method...>/policy_video/`：action policy checkpoints
+- `runs/<method...>/eval_*`：online rollout 结果
 
 ## 注意事项
 
