@@ -107,6 +107,43 @@ MANIFEST=${RAW_ROOT}/manifests/selected10_event_fullinfo_train100_val25_test25_f
 
 `RAW_ROOT` 是 selected10 数据集根目录。`MANIFEST` 要指向 train100 / val25 / test25 manifest。当前默认 manifest 里每个任务是 `100 train + 25 val + 25 test`。
 
+selected10 raw data 有两种提供方式。
+
+方式 A，推荐：提供一个已经打包好的 `selected1500_dataset` 根目录：
+
+```text
+${RAW_ROOT}/local200/rgb3_keyframes_intervals
+${RAW_ROOT}/local200/nonimage_metadata
+${RAW_ROOT}/remote400/rgb3_keyframes_intervals
+${RAW_ROOT}/remote400/nonimage_metadata
+${RAW_ROOT}/manifests/selected10_event_fullinfo_train100_val25_test25_from_train450_stratified_20260606.jsonl
+```
+
+这种情况下只需要设置 `RAW_ROOT` 和 `MANIFEST`。代码会根据 manifest 里的 `source_bundle` / `source_dataset_id` 自动在 `local200` 或 `remote400` 下找 RGB 和 low-dim。
+
+方式 B：如果 HPC 上仍然是 200-demo 和 400-demo 的原始根目录分开存放，就显式设置四个 raw roots：
+
+```bash
+RGB_ROOT_200=/path/to/rlbench_rgb3_keyframes_intervals_local200_20260510
+RGB_ROOT_400=/path/to/rlbench_rgb3_keyframes_intervals_400demo
+LOWDIM_ROOT_200=/path/to/rlbench_local200_nonimage_metadata_20260516
+LOWDIM_ROOT_400=/path/to/rlbench_nonimage_metadata_400demo
+```
+
+这四个变量对应 pi0.5 baseline 里的 raw data 类型：
+
+```text
+RGB_ROOT_*:
+  {task}/variation*/episodes/episode*/front_rgb/*.png
+  {task}/variation*/episodes/episode*/left_shoulder_rgb/*.png
+  {task}/variation*/episodes/episode*/right_shoulder_rgb/*.png
+
+LOWDIM_ROOT_*:
+  {task}/variation*/episodes/episode*/low_dim_obs.pkl
+```
+
+如果同时设置了 `RAW_ROOT` 和这四个显式 root，显式 root 优先；`RAW_ROOT` 仍然用于定位 manifest 或作为 fallback。
+
 ```bash
 RUN_ROOT=/path/to/outputs/selected10_wan_block13_10task
 TRAIN_BASE=${RUN_ROOT}/train100

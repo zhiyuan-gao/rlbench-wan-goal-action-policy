@@ -33,10 +33,24 @@ build_one() {
     if [[ -n "${max_episodes_per_task}" ]]; then
       max_args+=(--max-episodes-per-task "${max_episodes_per_task}")
     fi
+    root_args=()
+    if [[ -n "${RGB_ROOT_200:-}" ]]; then
+      root_args+=(--rgb-root-200 "${RGB_ROOT_200}")
+    fi
+    if [[ -n "${RGB_ROOT_400:-}" ]]; then
+      root_args+=(--rgb-root-400 "${RGB_ROOT_400}")
+    fi
+    if [[ -n "${LOWDIM_ROOT_200:-}" ]]; then
+      root_args+=(--lowdim-root-200 "${LOWDIM_ROOT_200}")
+    fi
+    if [[ -n "${LOWDIM_ROOT_400:-}" ]]; then
+      root_args+=(--lowdim-root-400 "${LOWDIM_ROOT_400}")
+    fi
     python "${DATA_DIR}/build_stage1_replanning_action_cache.py" \
       --root "${RAW_ROOT}" \
       --out-dir "${action_dir}" \
       --episode-manifest "${MANIFEST}" \
+      "${root_args[@]}" \
       "${task_arg_array[@]}" \
       --exclude-task \
       "${max_args[@]}" \

@@ -76,10 +76,56 @@ vim configs/config.sh
 - `VLA_CONDA_ENV`：动作模型/RLBench 环境
 - `RAW_ROOT`：selected10 数据集根目录
 - `MANIFEST`：train100/val25/test25 manifest
+- `RGB_ROOT_200` / `RGB_ROOT_400`：可选，如果 200-demo 和 400-demo RGB 根目录没有打包进 `RAW_ROOT`
+- `LOWDIM_ROOT_200` / `LOWDIM_ROOT_400`：可选，如果 200-demo 和 400-demo low-dim metadata 根目录没有打包进 `RAW_ROOT`
 - `RUN_ROOT`：所有 cache、checkpoint、eval 输出目录
 - `WAN_PYTHON`：Wan 环境里的 Python
 - `WAN_BASE_MODEL`：Wan FLF base model
 - `WAN_LORA_DIR`：训练好的 RLBench Wan LoRA
+
+selected10 数据可以按两种方式提供。
+
+推荐方式是一个打包好的 `selected1500_dataset`：
+
+```text
+${RAW_ROOT}/local200/rgb3_keyframes_intervals
+${RAW_ROOT}/local200/nonimage_metadata
+${RAW_ROOT}/remote400/rgb3_keyframes_intervals
+${RAW_ROOT}/remote400/nonimage_metadata
+${RAW_ROOT}/manifests/selected10_event_fullinfo_train100_val25_test25_from_train450_stratified_20260606.jsonl
+```
+
+这种情况下只需要设置：
+
+```bash
+RAW_ROOT=/path/to/selected1500_dataset
+MANIFEST=${RAW_ROOT}/manifests/selected10_event_fullinfo_train100_val25_test25_from_train450_stratified_20260606.jsonl
+```
+
+如果 HPC 上仍然保留 pi0.5 baseline 那种 200-demo / 400-demo 原始根目录，就显式设置：
+
+```bash
+RGB_ROOT_200=/path/to/rgb_root_200
+RGB_ROOT_400=/path/to/rgb_root_400
+LOWDIM_ROOT_200=/path/to/lowdim_root_200
+LOWDIM_ROOT_400=/path/to/lowdim_root_400
+```
+
+其中 RGB root 应该包含：
+
+```text
+{task}/variation*/episodes/episode*/front_rgb/*.png
+{task}/variation*/episodes/episode*/left_shoulder_rgb/*.png
+{task}/variation*/episodes/episode*/right_shoulder_rgb/*.png
+```
+
+low-dim root 应该包含：
+
+```text
+{task}/variation*/episodes/episode*/low_dim_obs.pkl
+```
+
+如果显式 root 非空，cache 构造脚本会优先用它们；否则默认从 `RAW_ROOT/local200/...` 和 `RAW_ROOT/remote400/...` 推断。
 
 如果 HPC 是 8 张 A100，默认配置是：
 

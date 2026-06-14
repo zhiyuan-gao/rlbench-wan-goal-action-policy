@@ -20,6 +20,20 @@ export COPPELIASIM_ROOT="/path/to/CoppeliaSim"
 export RAW_ROOT="/path/to/selected1500_dataset"
 export MANIFEST="${RAW_ROOT}/manifests/selected10_event_fullinfo_train100_val25_test25_from_train450_stratified_20260606.jsonl"
 
+# Selected10 raw data roots.
+# Preferred: use one packaged selected1500 root with this layout:
+#   ${RAW_ROOT}/local200/rgb3_keyframes_intervals
+#   ${RAW_ROOT}/local200/nonimage_metadata
+#   ${RAW_ROOT}/remote400/rgb3_keyframes_intervals
+#   ${RAW_ROOT}/remote400/nonimage_metadata
+#
+# If the HPC keeps the original 200-demo and 400-demo roots separately, set the
+# four variables below instead. They match the pi0.5 baseline raw data types.
+export RGB_ROOT_200=""
+export RGB_ROOT_400=""
+export LOWDIM_ROOT_200=""
+export LOWDIM_ROOT_400=""
+
 # Output root for this 10-task experiment.
 export RUN_ROOT="/path/to/outputs/selected10_wan_block13_10task"
 export TRAIN_BASE="${RUN_ROOT}/train100"
