@@ -1,0 +1,13 @@
+# Install torch/torchvision with conda, or use scripts/create_vla_dinov2_env.sh.
+accelerate
+einops
+imageio
+imageio-ffmpeg
+numpy
+open_clip_torch
+opencv-python
+pillow
+safetensors
+scipy
+tqdm
+transformers

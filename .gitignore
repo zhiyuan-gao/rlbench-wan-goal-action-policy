@@ -1,0 +1,50 @@
+# Python/cache artifacts
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+
+# Local config files with machine-specific paths
+configs/config.sh
+hpc_10task_selected10_20260612/configs/config.sh
+*.local.sh
+
+# Large generated experiment outputs
+runs/
+eval_outputs/
+outputs/
+wandb/
+tensorboard/
+logs/
+*.log
+
+# Generated RLBench/action caches
+action_cache*/
+text_cache*/
+proprio_cache*/
+video_latent_cache*/
+wan_raw_hidden*/
+train100/
+train100_val25_test25/
+
+# Checkpoints and large arrays
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.npy
+*.npz
+
+# Videos/images generated during eval
+*.mp4
+*.avi
+*.mov
+*.webm
+
+# Archives and datasets
+*.zip
+*.tar
+*.tar.gz
+*.tar.zst
+selected1500_dataset/
+rlbench_*dataset*/
